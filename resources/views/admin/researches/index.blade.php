@@ -2,22 +2,46 @@
 @section('title', 'Manage Researches — JHCSC Capstone Portal')
 
 @section('content')
-{{-- FIXED / STICKY HEADER & CONTROLS DECK --}}
-<div class="sticky top-14 lg:top-0 z-30 border-b border-slate-200/90 -mt-6 -mx-5 px-5 lg:-mt-9 lg:-mx-10 lg:px-10 pt-5 pb-4 shadow-xs transition-colors mb-6" style="background-color: var(--guest-bg-surface, #ffffff);">
+<style>
+    .admin-res-theme-card {
+        background-color: var(--guest-bg-surface, #ffffff) !important;
+        border-color: var(--guest-border, #e2e8f0) !important;
+        color: var(--guest-text-main, #334155) !important;
+    }
+    .admin-res-theme-subtle {
+        background-color: var(--guest-bg-input, #f8fafc) !important;
+        border-color: var(--guest-border, #e2e8f0) !important;
+        color: var(--guest-text-headings, #0f172a) !important;
+    }
+    .admin-res-theme-heading { color: var(--guest-text-headings, #0f172a) !important; }
+    .admin-res-theme-muted { color: var(--guest-text-muted, #64748b) !important; }
+    .admin-res-theme-border { border-color: var(--guest-border, #e2e8f0) !important; }
+    .admin-res-theme-primary {
+        background: var(--guest-accent, #0c4233) !important;
+        color: var(--guest-accent-text, #ffffff) !important;
+    }
+    .admin-res-theme-primary:hover { filter: brightness(1.08); }
+    .admin-res-table-wrap tbody tr:hover {
+        background-color: var(--guest-bg-input, #f8fafc) !important;
+    }
+</style>
+
+{{-- FIXED / STICKY HEADER & CONTROLS DECK (Sticky on Desktop only, Flows naturally on Mobile) --}}
+<div class="lg:sticky lg:top-0 z-30 border-b admin-res-theme-border -mt-6 -mx-5 px-5 lg:-mt-9 lg:-mx-10 lg:px-10 pt-5 pb-4 shadow-xs transition-colors mb-6" style="background-color: var(--guest-bg-surface, #ffffff);">
     <div class="max-w-7xl mx-auto space-y-3.5">
         
         {{-- Top Row: Title, Subtitle, and Upload Capstone Button --}}
         <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3">
             <div>
-                <h1 class="text-xl sm:text-2xl font-extrabold text-slate-900 tracking-tight">Manage Researches</h1>
-                <p class="text-slate-500 text-xs font-medium mt-0.5">
+                <h1 class="text-xl sm:text-2xl font-extrabold admin-res-theme-heading tracking-tight">Manage Researches</h1>
+                <p class="admin-res-theme-muted text-xs font-medium mt-0.5">
                     Review, approve, or reject student capstone submissions for the institutional catalog.
                 </p>
             </div>
 
             <div class="flex items-center gap-2 shrink-0">
                 <a href="{{ route('admin.researches.create') }}" 
-                   class="px-4 py-2 bg-[#0c4233] hover:bg-[#082d23] text-white font-bold text-xs rounded-xl transition shadow-xs inline-flex items-center gap-2">
+                   class="admin-res-theme-primary px-4 py-2 font-bold text-xs rounded-xl transition shadow-xs inline-flex items-center gap-2">
                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M12 4v16m8-8H4"/>
                     </svg>
@@ -27,42 +51,42 @@
         </div>
 
         {{-- Bottom Row: Status Filter Tabs & Search Form --}}
-        <div class="bg-white rounded-2xl border border-slate-200/90 p-3.5 flex flex-col md:flex-row items-center justify-between gap-3 shadow-xs">
+        <div class="admin-res-theme-card rounded-2xl border p-3.5 flex flex-col md:flex-row items-center justify-between gap-3 shadow-xs">
             {{-- Status Filter Tabs --}}
             <div class="flex items-center gap-1.5 flex-wrap w-full md:w-auto">
                 <a href="{{ route('admin.researches.index', array_filter(['search' => request('search')])) }}" 
-                   class="px-3 py-1.5 rounded-lg text-xs font-bold transition inline-flex items-center gap-1.5 {{ !request('status') ? 'bg-slate-900 text-white' : 'text-slate-600 hover:bg-slate-100' }}">
+                   class="px-3 py-1.5 rounded-lg text-xs font-bold transition inline-flex items-center gap-1.5 {{ !request('status') ? 'admin-res-theme-primary' : 'admin-res-theme-muted hover:opacity-80' }}">
                     <span>All</span>
-                    <span class="px-1.5 py-0.2 rounded-full text-[10px] font-extrabold {{ !request('status') ? 'bg-white text-slate-900' : 'bg-slate-100 text-slate-700' }}">
+                    <span class="px-1.5 py-0.2 rounded-full text-[10px] font-extrabold {{ !request('status') ? 'bg-white/20' : 'admin-res-theme-subtle border' }}">
                         {{ $counts['all'] ?? $researches->total() }}
                     </span>
                 </a>
 
                 <a href="{{ route('admin.researches.index', array_filter(['status' => 'pending', 'search' => request('search')])) }}" 
-                   class="px-3 py-1.5 rounded-lg text-xs font-bold transition inline-flex items-center gap-1.5 {{ request('status') === 'pending' ? 'bg-slate-900 text-white' : 'text-slate-600 hover:bg-slate-100' }}">
+                   class="px-3 py-1.5 rounded-lg text-xs font-bold transition inline-flex items-center gap-1.5 {{ request('status') === 'pending' ? 'admin-res-theme-primary' : 'admin-res-theme-muted hover:opacity-80' }}">
                     <span>Pending</span>
                     @if(($counts['pending'] ?? 0) > 0)
-                        <span class="px-1.5 py-0.2 rounded-full text-[10px] font-extrabold {{ request('status') === 'pending' ? 'bg-amber-400 text-amber-950' : 'bg-amber-100 text-amber-800' }}">
+                        <span class="px-1.5 py-0.2 rounded-full text-[10px] font-extrabold {{ request('status') === 'pending' ? 'bg-amber-400 text-amber-950' : 'bg-amber-500/15 text-amber-600' }}">
                             {{ $counts['pending'] }}
                         </span>
                     @endif
                 </a>
 
                 <a href="{{ route('admin.researches.index', array_filter(['status' => 'approved', 'search' => request('search')])) }}" 
-                   class="px-3 py-1.5 rounded-lg text-xs font-bold transition inline-flex items-center gap-1.5 {{ request('status') === 'approved' ? 'bg-slate-900 text-white' : 'text-slate-600 hover:bg-slate-100' }}">
+                   class="px-3 py-1.5 rounded-lg text-xs font-bold transition inline-flex items-center gap-1.5 {{ request('status') === 'approved' ? 'admin-res-theme-primary' : 'admin-res-theme-muted hover:opacity-80' }}">
                     <span>Approved</span>
                     @if(($counts['approved'] ?? 0) > 0)
-                        <span class="px-1.5 py-0.2 rounded-full text-[10px] font-extrabold {{ request('status') === 'approved' ? 'bg-white text-slate-900' : 'bg-emerald-100 text-emerald-800' }}">
+                        <span class="px-1.5 py-0.2 rounded-full text-[10px] font-extrabold {{ request('status') === 'approved' ? 'bg-white/20' : 'bg-emerald-500/15 text-emerald-600' }}">
                             {{ $counts['approved'] }}
                         </span>
                     @endif
                 </a>
 
                 <a href="{{ route('admin.researches.index', array_filter(['status' => 'rejected', 'search' => request('search')])) }}" 
-                   class="px-3 py-1.5 rounded-lg text-xs font-bold transition inline-flex items-center gap-1.5 {{ request('status') === 'rejected' ? 'bg-slate-900 text-white' : 'text-slate-600 hover:bg-slate-100' }}">
+                   class="px-3 py-1.5 rounded-lg text-xs font-bold transition inline-flex items-center gap-1.5 {{ request('status') === 'rejected' ? 'admin-res-theme-primary' : 'admin-res-theme-muted hover:opacity-80' }}">
                     <span>Rejected</span>
                     @if(($counts['rejected'] ?? 0) > 0)
-                        <span class="px-1.5 py-0.2 rounded-full text-[10px] font-extrabold {{ request('status') === 'rejected' ? 'bg-white text-slate-900' : 'bg-rose-100 text-rose-800' }}">
+                        <span class="px-1.5 py-0.2 rounded-full text-[10px] font-extrabold {{ request('status') === 'rejected' ? 'bg-white/20' : 'bg-rose-500/15 text-rose-600' }}">
                             {{ $counts['rejected'] }}
                         </span>
                     @endif
@@ -76,16 +100,16 @@
                 @endif
                 <div class="relative w-full md:w-64">
                     <input type="text" name="search" value="{{ request('search') }}" placeholder="Search title, author, keyword..."
-                           class="w-full bg-slate-50 border border-slate-200 rounded-xl py-2 pl-9 pr-3 text-xs font-medium text-slate-800 outline-none focus:border-slate-400 focus:bg-white transition">
-                    <svg class="w-3.5 h-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                           class="admin-res-theme-subtle w-full border rounded-xl py-2 pl-9 pr-3 text-xs font-medium outline-none transition">
+                    <svg class="w-3.5 h-3.5 admin-res-theme-muted absolute left-3 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
                     </svg>
                 </div>
-                <button type="submit" class="px-3.5 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs rounded-xl transition shrink-0">
+                <button type="submit" class="admin-res-theme-subtle border px-3.5 py-2 font-bold text-xs rounded-xl transition shrink-0 hover:opacity-85 cursor-pointer">
                     Search
                 </button>
                 @if(request('search'))
-                    <a href="{{ route('admin.researches.index', array_filter(['status' => request('status')])) }}" class="px-2 py-2 text-slate-400 hover:text-slate-600 font-bold text-xs shrink-0">
+                    <a href="{{ route('admin.researches.index', array_filter(['status' => request('status')])) }}" class="px-2 py-2 admin-res-theme-muted hover:text-rose-500 font-bold text-xs shrink-0">
                         Clear
                     </a>
                 @endif
@@ -132,16 +156,19 @@
     @endif
 
     {{-- TABLE CONTAINER CARD --}}
-    <div class="bg-white rounded-2xl border border-slate-200/90 overflow-hidden">
-        <div class="px-6 py-4 border-b border-slate-100 flex items-center justify-between">
-            <h2 class="font-bold text-sm text-slate-900">Manuscripts List</h2>
-            <span class="text-xs text-slate-400 font-medium">Total: {{ $researches->total() }}</span>
+    <div class="table-container-card admin-res-theme-card admin-res-table-wrap rounded-2xl border overflow-hidden">
+        <div class="px-5 sm:px-6 py-4 border-b admin-res-theme-border flex items-center justify-between gap-2 flex-wrap">
+            <h2 class="font-bold text-sm admin-res-theme-heading">Manuscripts List</h2>
+            <div class="flex items-center gap-2">
+                <span class="sm:hidden text-[10px] admin-res-theme-muted font-semibold">← Swipe table →</span>
+                <span class="text-xs admin-res-theme-muted font-medium">Total: {{ $researches->total() }}</span>
+            </div>
         </div>
 
         <div class="overflow-x-auto min-h-[240px]">
             <table class="w-full text-left border-collapse">
                 <thead>
-                    <tr class="bg-slate-50/80 border-b border-slate-100 text-[11px] font-bold text-slate-400 uppercase tracking-wider">
+                    <tr class="admin-res-theme-subtle border-b admin-res-theme-border text-[11px] font-bold admin-res-theme-muted uppercase tracking-wider">
                         <th class="py-3 px-6 w-2/5">Manuscript Title</th>
                         <th class="py-3 px-6">Authors</th>
                         <th class="py-3 px-6">Category</th>
@@ -150,13 +177,13 @@
                         <th class="py-3 px-6 text-right">Actions</th>
                     </tr>
                 </thead>
-                <tbody class="divide-y divide-slate-100 text-xs">
+                <tbody class="divide-y admin-res-theme-border text-xs">
                     @forelse($researches as $research)
-                        <tr class="hover:bg-slate-50/70 transition-colors">
+                        <tr class="transition-colors">
                             {{-- Manuscript Title --}}
                             <td class="py-3.5 px-6 max-w-md">
                                 <a href="{{ route('admin.researches.show', $research) }}" 
-                                   class="font-bold text-slate-900 hover:text-emerald-700 transition leading-snug line-clamp-2 block">
+                                   class="font-bold admin-res-theme-heading hover:opacity-80 transition leading-snug line-clamp-2 block">
                                     {{ $research->title }}
                                 </a>
                             </td>
@@ -164,10 +191,10 @@
                             {{-- Authors --}}
                             <td class="py-3.5 px-6">
                                 <div class="flex items-center gap-2">
-                                    <div class="w-6 h-6 rounded-full bg-slate-100 text-slate-700 font-bold text-[10px] flex items-center justify-center shrink-0 border border-slate-200">
+                                    <div class="w-6 h-6 rounded-full admin-res-theme-subtle font-bold text-[10px] flex items-center justify-center shrink-0 border">
                                         {{ strtoupper(substr($research->authors ?? 'R', 0, 1)) }}
                                     </div>
-                                    <span class="font-medium text-slate-700 truncate max-w-[150px]" title="{{ $research->authors }}">
+                                    <span class="font-medium admin-res-theme-heading truncate max-w-[150px]" title="{{ $research->authors }}">
                                         {{ $research->authors ?? 'Researchers' }}
                                     </span>
                                 </div>

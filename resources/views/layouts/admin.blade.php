@@ -53,21 +53,39 @@
                         document.documentElement.style.setProperty('--guest-accent-text', lum < 0.38 ? '#ffffff' : '#042f2e');
                     }
                     if (s.fontSize) {
-                        document.documentElement.style.setProperty('--guest-font-scale', s.fontSize);
-                        document.documentElement.style.fontSize = s.fontSize;
-                        var multMap = { '0.94rem': '0.94', '1rem': '1.0', '1.08rem': '1.08', '1.18rem': '1.20' };
+                        var isCompactMobile = window.innerWidth <= 480;
+                        var effFont = (isCompactMobile && s.fontSize === '1.18rem') ? '1.10rem' : s.fontSize;
+                        document.documentElement.style.setProperty('--guest-font-scale', effFont);
+                        document.documentElement.style.fontSize = effFont;
+                        var multMap = { '0.94rem': '0.94', '1rem': '1.0', '1.08rem': '1.08', '1.18rem': isCompactMobile ? '1.16' : '1.20' };
                         document.documentElement.style.setProperty('--guest-font-multiplier', multMap[s.fontSize] || '1.0');
                     }
-                    if (s.mode === 'custom') {
-                        if (s.customBg) {
-                            document.documentElement.style.setProperty('--guest-bg-base', s.customBg);
-                            document.documentElement.style.setProperty('--guest-page-gradient', 'none');
-                        }
-                        if (s.customText) {
-                            document.documentElement.style.setProperty('--guest-text-main', s.customText);
-                            document.documentElement.style.setProperty('--guest-text-headings', s.customText);
+                    var isDarkSurface = false;
+                    if (mode === 'custom') {
+                        var bg = s.customBg || '#0b1119';
+                        var txt = s.customText || '#f8fafc';
+                        var bgRgb = hexToRgb(bg);
+                        isDarkSurface = getLuminance(bgRgb.r, bgRgb.g, bgRgb.b) < 0.35;
+                        document.documentElement.style.setProperty('--guest-bg-base', bg);
+                        document.documentElement.style.setProperty('--guest-page-gradient', 'none');
+                        document.documentElement.style.setProperty('--guest-text-main', txt);
+                        document.documentElement.style.setProperty('--guest-text-headings', txt);
+                        var txtRgb = hexToRgb(txt);
+                        document.documentElement.style.setProperty('--guest-text-muted', 'rgba(' + txtRgb.r + ',' + txtRgb.g + ',' + txtRgb.b + ',0.68)');
+                        if (isDarkSurface) {
+                            var cardBg = 'rgba(' + Math.min(255, bgRgb.r + 14) + ',' + Math.min(255, bgRgb.g + 16) + ',' + Math.min(255, bgRgb.b + 20) + ',0.96)';
+                            document.documentElement.style.setProperty('--guest-bg-surface', cardBg);
+                            document.documentElement.style.setProperty('--guest-bg-sidebar', cardBg);
+                            document.documentElement.style.setProperty('--guest-bg-input', 'rgba(0,0,0,0.32)');
+                            document.documentElement.style.setProperty('--guest-border', 'rgba(255,255,255,0.14)');
+                        } else {
+                            document.documentElement.style.setProperty('--guest-bg-surface', '#ffffff');
+                            document.documentElement.style.setProperty('--guest-bg-sidebar', '#ffffff');
+                            document.documentElement.style.setProperty('--guest-bg-input', 'rgba(0,0,0,0.04)');
+                            document.documentElement.style.setProperty('--guest-border', 'rgba(0,0,0,0.12)');
                         }
                     }
+                    document.documentElement.setAttribute('data-theme-dark', isDarkSurface ? 'true' : 'false');
                 }
             } catch(e) {}
         })();
@@ -82,6 +100,7 @@
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 
     <style>
+        [x-cloak] { display: none !important; }
         * { margin: 0; padding: 0; box-sizing: border-box; }
 
         html {
@@ -235,9 +254,25 @@
         }
 
         html[data-guest-theme="sepia"] .admin-sidebar-fixed,
-        html[data-admin-theme="sepia"] .admin-sidebar-fixed {
+        html[data-admin-theme="sepia"] .admin-sidebar-fixed,
+        html[data-guest-theme="sepia"] .admin-mobile-nav,
+        html[data-admin-theme="sepia"] .admin-mobile-nav,
+        html[data-guest-theme="sepia"] .admin-mobile-dropdown,
+        html[data-admin-theme="sepia"] .admin-mobile-dropdown {
             background: #1d1813 !important;
-            border-right: 1px solid #3d3429 !important;
+            border-color: #3d3429 !important;
+        }
+
+        html[data-guest-theme="sepia"] .admin-main-canvas,
+        html[data-admin-theme="sepia"] .admin-main-canvas {
+            background-color: #fbf7ee !important;
+            color: #262019 !important;
+        }
+
+        html[data-guest-theme="custom"] .admin-main-canvas,
+        html[data-admin-theme="custom"] .admin-main-canvas {
+            background-color: var(--guest-bg-base, #ffffff) !important;
+            color: var(--guest-text-main, #334155) !important;
         }
 
         /* Reading Text Size Dynamic Scaling (Only for Article/Title links, never action buttons) */

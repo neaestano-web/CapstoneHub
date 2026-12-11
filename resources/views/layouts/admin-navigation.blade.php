@@ -266,7 +266,8 @@
 </aside>
 
 {{-- MOBILE NAVBAR --}}
-<div class="lg:hidden bg-[#0c4233] border-b border-emerald-800/40 px-4 py-3 sticky top-0 z-50 flex items-center justify-between shadow-lg">
+<div class="admin-mobile-nav lg:hidden bg-[#0c4233] border-b border-emerald-800/40 px-4 py-3 sticky top-0 z-50 flex items-center justify-between shadow-lg transition-colors"
+     @keydown.escape.window="mobileOpen = false">
     <div class="flex items-center gap-3">
         <div class="w-8 h-8 rounded-xl bg-white/15 p-1 flex items-center justify-center shrink-0 border border-white/20 shadow-sm overflow-hidden">
             <img src="{{ asset('images/scs.png') }}" alt="JHCSC Logo" class="w-full h-full object-cover rounded-lg">
@@ -276,13 +277,17 @@
         </strong>
     </div>
 
-    <button @click="mobileOpen = !mobileOpen" type="button" class="p-2 text-emerald-200 hover:text-white focus:outline-none">
-        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/></svg>
+    <button @click.stop="mobileOpen = !mobileOpen" type="button" class="p-2 text-emerald-200 hover:text-white focus:outline-none" aria-label="Toggle Menu" :aria-expanded="mobileOpen.toString()">
+        <svg x-show="!mobileOpen" class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/></svg>
+        <svg x-show="mobileOpen" x-cloak class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
     </button>
 </div>
 
+{{-- MOBILE BACKDROP --}}
+<div x-show="mobileOpen" x-cloak @click="mobileOpen = false" x-transition.opacity class="lg:hidden fixed inset-0 top-[57px] bg-black/45 backdrop-blur-[2px] z-40"></div>
+
 {{-- MOBILE DROPDOWN --}}
-<div x-show="mobileOpen" x-transition class="lg:hidden bg-[#0c4233] border-b border-emerald-800/40 px-4 py-3 space-y-2">
+<div x-show="mobileOpen" x-cloak @click.outside="mobileOpen = false" x-transition class="admin-mobile-dropdown lg:hidden fixed top-[57px] inset-x-0 z-50 max-h-[calc(100dvh-57px)] overflow-y-auto bg-[#0c4233] border-b border-emerald-800/40 px-4 py-3 space-y-1.5 shadow-2xl">
     <a href="{{ route('admin.dashboard') }}" class="ecoursie-nav-item {{ request()->routeIs('admin.dashboard') ? 'ecoursie-nav-active' : '' }}">
         <span>Dashboard</span>
     </a>

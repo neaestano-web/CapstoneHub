@@ -1087,7 +1087,23 @@
                 $userDownloadApproved = $isAdmin || ($downloadRequest && $downloadRequest->status === 'approved');
                 $userDownloadPending = !$isAdmin && $downloadRequest && $downloadRequest->status === 'pending';
             @endphp
-            <div class="detail-card-cyber p-6 space-y-4">
+            <style>
+                .manuscript-viewer-frame {
+                    height: 780px;
+                }
+                @media (max-width: 768px) {
+                    .manuscript-viewer-frame {
+                        height: 62vh;
+                        height: 62dvh;
+                        min-height: 400px;
+                        max-height: 580px;
+                    }
+                    .manuscript-viewer-card {
+                        padding: 0.85rem !important;
+                    }
+                }
+            </style>
+            <div class="detail-card-cyber manuscript-viewer-card p-6 space-y-4">
                 {{-- Multi-file Tab Bar (Admin only: student users view only the first file) --}}
                 @if($isMultiFile && $isAdmin)
                     <div class="flex items-center justify-between flex-wrap gap-2 pb-2 border-b border-slate-700/60">
@@ -1111,42 +1127,47 @@
                     </div>
                 @endif
 
-                <div class="relative w-full rounded-2xl overflow-hidden border border-slate-700/80 shadow-inner bg-slate-900 select-none"
-                     style="height: 780px;"
+                <div class="manuscript-viewer-frame relative w-full rounded-2xl overflow-hidden border border-slate-700/80 shadow-inner bg-slate-900 select-none"
                      oncontextmenu="return false;">
                     
                     {{-- Protective Shield Bar --}}
-                    <div class="absolute top-0 left-0 right-0 h-11 bg-slate-900/95 backdrop-blur-md z-20 flex items-center justify-between px-5 border-b border-slate-700/80 text-white text-xs font-semibold">
-                        <div class="flex items-center gap-2">
-                            <span class="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse"></span>
-                            <span class="truncate max-w-md font-bold" id="viewerTitleLabel">
+                    <div class="absolute top-0 left-0 right-0 h-11 bg-slate-900/95 backdrop-blur-md z-20 flex items-center justify-between gap-2 px-3 sm:px-5 border-b border-slate-700/80 text-white text-xs font-semibold">
+                        <div class="flex items-center gap-2 min-w-0">
+                            <span class="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse shrink-0"></span>
+                            <span class="truncate max-w-[130px] sm:max-w-md font-bold" id="viewerTitleLabel">
                                 {{ ($isAdmin && $isMultiFile) ? 'File #1: ' . $allFiles->first()->original_name : ($allFiles->isNotEmpty() ? $allFiles->first()->original_name : 'Manuscript Reader') }}
                             </span>
                             @if(auth()->check() && auth()->user()->role === 'student')
-                                <span class="hidden sm:inline-block text-[10px] text-emerald-400 font-bold bg-emerald-950/70 border border-emerald-500/30 px-2 py-0.5 rounded-full">
+                                <span class="hidden sm:inline-block text-[10px] text-emerald-400 font-bold bg-emerald-950/70 border border-emerald-500/30 px-2 py-0.5 rounded-full shrink-0">
                                     Page 1 Preview
                                 </span>
                             @endif
                         </div>
-                        <div class="text-[11px] text-slate-300 flex items-center gap-3">
+                        <div class="text-[11px] text-slate-300 flex items-center gap-2 sm:gap-3 shrink-0">
+                            <a href="{{ route('document.pdf', $research->id) }}{{ ($isAdmin && $isMultiFile) ? '?file_id=' . $allFiles->first()->id : '' }}"
+                               target="_blank"
+                               id="mobileOpenPdfLink"
+                               class="sm:hidden px-2.5 py-1 bg-white/10 hover:bg-white/20 text-white text-[10px] font-bold rounded-full border border-white/20 transition inline-flex items-center gap-1">
+                                <span>↗</span> Open
+                            </a>
                             @if($isAdmin)
                                 <span class="hidden sm:inline-block">👑 Admin Authorized</span>
-                                <a href="{{ route('repository.download', $research->id) }}" class="px-3.5 py-1.5 bg-emerald-600 hover:bg-emerald-500 text-white text-[11px] font-extrabold rounded-full transition shadow-xs inline-flex items-center gap-1.5">
-                                    <span>📥</span> Download Full PDF {{ $isMultiFile ? '(' . $allFiles->count() . ' Files Combined)' : '' }}
+                                <a href="{{ route('repository.download', $research->id) }}" class="px-3 sm:px-3.5 py-1.5 bg-emerald-600 hover:bg-emerald-500 text-white text-[10px] sm:text-[11px] font-extrabold rounded-full transition shadow-xs inline-flex items-center gap-1">
+                                    <span>📥</span> <span class="hidden sm:inline">Download Full PDF {{ $isMultiFile ? '(' . $allFiles->count() . ' Files Combined)' : '' }}</span><span class="sm:hidden">PDF</span>
                                 </a>
                             @elseif($userDownloadApproved)
                                 <span class="hidden sm:inline-block text-emerald-400 font-bold">✅ Download Approved</span>
-                                <a href="{{ route('repository.download', $research->id) }}" class="px-3.5 py-1.5 bg-emerald-600 hover:bg-emerald-500 text-white text-[11px] font-extrabold rounded-full transition shadow-xs inline-flex items-center gap-1.5">
-                                    <span>📥</span> Download Full PDF {{ $isMultiFile ? '(' . $allFiles->count() . ' Files Combined)' : '' }}
+                                <a href="{{ route('repository.download', $research->id) }}" class="px-3 sm:px-3.5 py-1.5 bg-emerald-600 hover:bg-emerald-500 text-white text-[10px] sm:text-[11px] font-extrabold rounded-full transition shadow-xs inline-flex items-center gap-1">
+                                    <span>📥</span> <span class="hidden sm:inline">Download Full PDF {{ $isMultiFile ? '(' . $allFiles->count() . ' Files Combined)' : '' }}</span><span class="sm:hidden">PDF</span>
                                 </a>
                             @elseif($userDownloadPending)
-                                <span class="px-3.5 py-1.5 bg-amber-500/20 border border-amber-500/40 text-amber-300 rounded-full font-bold text-[11px] inline-flex items-center gap-1.5 shadow-xs">
-                                    <span>⏳</span> Download Request Pending Approval
+                                <span class="px-2.5 sm:px-3.5 py-1 sm:py-1.5 bg-amber-500/20 border border-amber-500/40 text-amber-300 rounded-full font-bold text-[10px] sm:text-[11px] inline-flex items-center gap-1 shadow-xs">
+                                    <span>⏳</span> <span class="hidden sm:inline">Download Request Pending Approval</span><span class="sm:hidden">Pending</span>
                                 </span>
                             @else
                                 <span class="hidden sm:inline-block text-slate-400">🔒 Direct Download Restricted</span>
-                                <button type="button" onclick="openDownloadModal()" class="px-3 py-1 bg-emerald-600 hover:bg-emerald-500 text-white text-[11px] font-extrabold rounded-full transition shadow-xs cursor-pointer">
-                                    Request Download
+                                <button type="button" onclick="openDownloadModal()" class="px-2.5 sm:px-3 py-1 bg-emerald-600 hover:bg-emerald-500 text-white text-[10px] sm:text-[11px] font-extrabold rounded-full transition shadow-xs cursor-pointer">
+                                    <span class="hidden sm:inline">Request Download</span><span class="sm:hidden">Request</span>
                                 </button>
                             @endif
                         </div>
@@ -1166,6 +1187,10 @@
                 const iframe = document.getElementById('manuscriptIframe');
                 if (iframe) {
                     iframe.src = url + (url.includes('?') ? '&' : '?') + 'embedded=1#toolbar=0&navpanes=0&scrollbar=1';
+                }
+                const mobileLink = document.getElementById('mobileOpenPdfLink');
+                if (mobileLink) {
+                    mobileLink.href = url;
                 }
                 const label = document.getElementById('viewerTitleLabel');
                 if (label && titleText) {

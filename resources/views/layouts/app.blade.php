@@ -53,27 +53,46 @@
                             document.documentElement.style.setProperty('--guest-accent-text', lum < 0.38 ? '#ffffff' : '#042f2e');
                         }
                         if (s.fontSize) {
-                            document.documentElement.style.setProperty('--guest-font-scale', s.fontSize);
-                            document.documentElement.style.fontSize = s.fontSize;
-                            var multMap = { '0.94rem': '0.94', '1rem': '1.0', '1.08rem': '1.08', '1.18rem': '1.20' };
+                            var isCompactMobile = window.innerWidth <= 480;
+                            var effFont = (isCompactMobile && s.fontSize === '1.18rem') ? '1.10rem' : s.fontSize;
+                            document.documentElement.style.setProperty('--guest-font-scale', effFont);
+                            document.documentElement.style.fontSize = effFont;
+                            var multMap = { '0.94rem': '0.94', '1rem': '1.0', '1.08rem': '1.08', '1.18rem': isCompactMobile ? '1.16' : '1.20' };
                             document.documentElement.style.setProperty('--guest-font-multiplier', multMap[s.fontSize] || '1.0');
                         }
-                        if (s.mode === 'custom') {
-                            if (s.customBg) {
-                                document.documentElement.style.setProperty('--guest-bg-base', s.customBg);
-                                document.documentElement.style.setProperty('--guest-page-gradient', 'none');
-                            }
-                            if (s.customText) {
-                                document.documentElement.style.setProperty('--guest-text-main', s.customText);
-                                document.documentElement.style.setProperty('--guest-text-headings', s.customText);
+                        var isDarkSurface = false;
+                        if (mode === 'custom') {
+                            var bg = s.customBg || '#0b1119';
+                            var txt = s.customText || '#f8fafc';
+                            var bgRgb = hexToRgb(bg);
+                            isDarkSurface = getLuminance(bgRgb.r, bgRgb.g, bgRgb.b) < 0.35;
+                            document.documentElement.style.setProperty('--guest-bg-base', bg);
+                            document.documentElement.style.setProperty('--guest-page-gradient', 'none');
+                            document.documentElement.style.setProperty('--guest-text-main', txt);
+                            document.documentElement.style.setProperty('--guest-text-headings', txt);
+                            var txtRgb = hexToRgb(txt);
+                            document.documentElement.style.setProperty('--guest-text-muted', 'rgba(' + txtRgb.r + ',' + txtRgb.g + ',' + txtRgb.b + ',0.68)');
+                            if (isDarkSurface) {
+                                var cardBg = 'rgba(' + Math.min(255, bgRgb.r + 14) + ',' + Math.min(255, bgRgb.g + 16) + ',' + Math.min(255, bgRgb.b + 20) + ',0.96)';
+                                document.documentElement.style.setProperty('--guest-bg-surface', cardBg);
+                                document.documentElement.style.setProperty('--guest-bg-sidebar', cardBg);
+                                document.documentElement.style.setProperty('--guest-bg-input', 'rgba(0,0,0,0.32)');
+                                document.documentElement.style.setProperty('--guest-border', 'rgba(255,255,255,0.14)');
+                            } else {
+                                document.documentElement.style.setProperty('--guest-bg-surface', '#ffffff');
+                                document.documentElement.style.setProperty('--guest-bg-sidebar', '#ffffff');
+                                document.documentElement.style.setProperty('--guest-bg-input', 'rgba(0,0,0,0.04)');
+                                document.documentElement.style.setProperty('--guest-border', 'rgba(0,0,0,0.12)');
                             }
                         }
+                        document.documentElement.setAttribute('data-theme-dark', isDarkSurface ? 'true' : 'false');
                     }
                 } catch(e) {}
             })();
         </script>
 
         <style>
+            [x-cloak] { display: none !important; }
             html {
                 font-size: var(--guest-font-scale, 1rem) !important;
             }
@@ -213,6 +232,15 @@
             html[data-student-theme="sepia"] .student-main-canvas {
                 background: #fbf7ee !important;
                 color: #262019 !important;
+            }
+            html[data-student-theme="sepia"] .student-sidebar-fixed,
+            html[data-guest-theme="sepia"] .student-sidebar-fixed,
+            html[data-student-theme="sepia"] .student-mobile-nav,
+            html[data-guest-theme="sepia"] .student-mobile-nav,
+            html[data-student-theme="sepia"] .student-mobile-dropdown,
+            html[data-guest-theme="sepia"] .student-mobile-dropdown {
+                background: #1d1813 !important;
+                border-color: #3d3429 !important;
             }
             html[data-student-theme="sepia"] .form-card,
             html[data-student-theme="sepia"] .section-card,
@@ -432,7 +460,7 @@
         </div>
 
         {{-- Floating & Draggable Theme & Display Customizer (Same as Guest) --}}
-        @if(auth()->check() && auth()->user()->role === 'student')
+        @if(auth()->check() && in_array(auth()->user()->role, ['student', 'admin']))
             @include('components.guest-theme-widget')
         @endif
     </body>

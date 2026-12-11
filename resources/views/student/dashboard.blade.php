@@ -62,7 +62,7 @@
             </a>
 
             <a href="{{ route('student.researches.create') }}" 
-               class="px-4 py-2 bg-[#0c4233] hover:bg-[#082d23] text-white font-bold text-xs rounded-xl transition shadow-xs inline-flex items-center gap-1.5">
+               class="sd-btn-primary px-4 py-2 font-bold text-xs rounded-xl transition shadow-xs inline-flex items-center gap-1.5">
                 <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M12 4v16m8-8H4"/>
                 </svg>
@@ -356,7 +356,7 @@
                             </p>
                         </div>
                         <a href="{{ route('student.researches.create') }}" 
-                           class="inline-flex items-center gap-1.5 px-4 py-2 bg-[#0c4233] hover:bg-[#082d23] text-white font-bold text-xs rounded-xl transition shadow-xs">
+                           class="sd-btn-primary inline-flex items-center gap-1.5 px-4 py-2 font-bold text-xs rounded-xl transition shadow-xs">
                             <span>Upload Manuscript</span>
                         </a>
                     </div>
@@ -388,7 +388,7 @@
             </div>
         </div>
 
-        {{-- CHART.JS INITIALIZATION SCRIPTS --}}
+        {{-- CHART.JS INITIALIZATION SCRIPTS (Live Theme-Adaptive) --}}
         <script>
         document.addEventListener('DOMContentLoaded', function () {
             if (typeof Chart === 'undefined') {
@@ -396,14 +396,19 @@
                 return;
             }
 
-            const isDark = document.documentElement.classList.contains('dark') || 
-                           document.body.classList.contains('dark-theme') || 
-                           localStorage.getItem('capstone_theme_mode') === 'dark' ||
-                           localStorage.getItem('capstone_theme_mode') === 'oled';
+            function getChartPalette() {
+                const root = document.documentElement;
+                const styles = getComputedStyle(root);
+                const isDark = root.getAttribute('data-theme-dark') === 'true';
+                const textHeadings = (styles.getPropertyValue('--guest-text-headings') || '').trim() || (isDark ? '#f8fafc' : '#0f172a');
+                const textMuted = (styles.getPropertyValue('--guest-text-muted') || '').trim() || (isDark ? '#94a3b8' : '#64748b');
+                const surfaceBg = (styles.getPropertyValue('--guest-bg-surface') || '').trim() || (isDark ? '#1e293b' : '#ffffff');
+                const gridColor = isDark ? 'rgba(255, 255, 255, 0.08)' : 'rgba(15, 23, 42, 0.05)';
+                return { isDark, textHeadings, textMuted, surfaceBg, gridColor };
+            }
 
-            const textMuted = isDark ? '#94a3b8' : '#64748b';
-            const textHeadings = isDark ? '#f8fafc' : '#0f172a';
-            const gridColor = isDark ? 'rgba(255, 255, 255, 0.06)' : 'rgba(0, 0, 0, 0.04)';
+            const palette = getChartPalette();
+            const chartInstances = [];
 
             // 1. POPULAR SEARCH TOPICS CHART (Large, Spacious)
             const ctxSearch = document.getElementById('popularSearchChart');
@@ -411,7 +416,7 @@
                 const sLabels = @json($searchLabels);
                 const sValues = @json($searchValues);
                 if (sLabels.length > 0) {
-                    new Chart(ctxSearch, {
+                    const searchChart = new Chart(ctxSearch, {
                         type: 'bar',
                         data: {
                             labels: sLabels,
@@ -451,16 +456,17 @@
                             scales: {
                                 x: {
                                     beginAtZero: true,
-                                    grid: { color: gridColor, drawBorder: false },
-                                    ticks: { precision: 0, color: textMuted, font: { size: 11, weight: '600' } }
+                                    grid: { color: palette.gridColor, drawBorder: false },
+                                    ticks: { precision: 0, color: palette.textMuted, font: { size: 11, weight: '600' } }
                                 },
                                 y: {
                                     grid: { display: false, drawBorder: false },
-                                    ticks: { color: textHeadings, font: { size: 12, weight: '700' } }
+                                    ticks: { color: palette.textHeadings, font: { size: 12, weight: '700' } }
                                 }
                             }
                         }
                     });
+                    chartInstances.push({ chart: searchChart, type: 'bar' });
                 }
             }
 
@@ -471,7 +477,7 @@
                 const tFullTitles = @json($topStudyFullTitles);
                 const tViews = @json($topStudyViews);
                 if (tLabels.length > 0) {
-                    new Chart(ctxTopRead, {
+                    const topReadChart = new Chart(ctxTopRead, {
                         type: 'bar',
                         data: {
                             labels: tLabels,
@@ -514,16 +520,17 @@
                             },
                             scales: {
                                 x: {
-                                    grid: { color: gridColor, drawBorder: false },
-                                    ticks: { color: textMuted, font: { size: 11, weight: '600' } }
+                                    grid: { color: palette.gridColor, drawBorder: false },
+                                    ticks: { color: palette.textMuted, font: { size: 11, weight: '600' } }
                                 },
                                 y: {
                                     grid: { display: false, drawBorder: false },
-                                    ticks: { color: textHeadings, font: { size: 12, weight: '700' } }
+                                    ticks: { color: palette.textHeadings, font: { size: 12, weight: '700' } }
                                 }
                             }
                         }
                     });
+                    chartInstances.push({ chart: topReadChart, type: 'bar' });
                 }
             }
 
@@ -533,7 +540,7 @@
                 const cLabels = @json($catLabels);
                 const cValues = @json($catValues);
                 if (cLabels.length > 0) {
-                    new Chart(ctxCat, {
+                    const catChart = new Chart(ctxCat, {
                         type: 'doughnut',
                         data: {
                             labels: cLabels,
@@ -547,7 +554,7 @@
                                     '#ec4899'
                                 ],
                                 borderWidth: 3,
-                                borderColor: isDark ? '#1e293b' : '#ffffff',
+                                borderColor: palette.surfaceBg,
                                 hoverOffset: 8,
                                 borderRadius: 6,
                                 spacing: 3
@@ -576,8 +583,24 @@
                             }
                         }
                     });
+                    chartInstances.push({ chart: catChart, type: 'doughnut' });
                 }
             }
+
+            // Live-update charts whenever Theme Engine switches mode or custom colors
+            window.addEventListener('studentThemeChanged', function () {
+                const p = getChartPalette();
+                chartInstances.forEach(function (entry) {
+                    if (entry.type === 'doughnut') {
+                        entry.chart.data.datasets[0].borderColor = p.surfaceBg;
+                    } else {
+                        entry.chart.options.scales.x.grid.color = p.gridColor;
+                        entry.chart.options.scales.x.ticks.color = p.textMuted;
+                        entry.chart.options.scales.y.ticks.color = p.textHeadings;
+                    }
+                    entry.chart.update('none');
+                });
+            });
         });
         </script>
     </div>

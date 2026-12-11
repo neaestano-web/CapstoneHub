@@ -42,21 +42,41 @@
                         document.documentElement.style.setProperty('--guest-accent-text', lum < 0.38 ? '#ffffff' : '#042f2e');
                     }
                     if (s.fontSize) {
-                        document.documentElement.style.setProperty('--guest-font-scale', s.fontSize);
-                        document.documentElement.style.fontSize = s.fontSize;
-                        var multMap = { '0.94rem': '0.94', '1rem': '1.0', '1.08rem': '1.08', '1.18rem': '1.20' };
+                        var isCompactMobile = window.innerWidth <= 480;
+                        var effFont = (isCompactMobile && s.fontSize === '1.18rem') ? '1.10rem' : s.fontSize;
+                        document.documentElement.style.setProperty('--guest-font-scale', effFont);
+                        document.documentElement.style.fontSize = effFont;
+                        var multMap = { '0.94rem': '0.94', '1rem': '1.0', '1.08rem': '1.08', '1.18rem': isCompactMobile ? '1.16' : '1.20' };
                         document.documentElement.style.setProperty('--guest-font-multiplier', multMap[s.fontSize] || '1.0');
                     }
-                    if (s.mode === 'custom') {
-                        if (s.customBg) {
-                            document.documentElement.style.setProperty('--guest-bg-base', s.customBg);
-                            document.documentElement.style.setProperty('--guest-page-gradient', 'none');
-                        }
-                        if (s.customText) {
-                            document.documentElement.style.setProperty('--guest-text-main', s.customText);
-                            document.documentElement.style.setProperty('--guest-text-headings', s.customText);
+                    var isDarkSurface = false;
+                    if (mode === 'custom') {
+                        var bg = s.customBg || '#0b1119';
+                        var txt = s.customText || '#f8fafc';
+                        var bgRgb = hexToRgb(bg);
+                        isDarkSurface = getLuminance(bgRgb.r, bgRgb.g, bgRgb.b) < 0.35;
+                        document.documentElement.style.setProperty('--guest-bg-base', bg);
+                        document.documentElement.style.setProperty('--guest-page-gradient', 'none');
+                        document.documentElement.style.setProperty('--guest-text-main', txt);
+                        document.documentElement.style.setProperty('--guest-text-headings', txt);
+                        var txtRgb = hexToRgb(txt);
+                        document.documentElement.style.setProperty('--guest-text-muted', 'rgba(' + txtRgb.r + ',' + txtRgb.g + ',' + txtRgb.b + ',0.68)');
+                        if (isDarkSurface) {
+                            var cardBg = 'rgba(' + Math.min(255, bgRgb.r + 14) + ',' + Math.min(255, bgRgb.g + 16) + ',' + Math.min(255, bgRgb.b + 20) + ',0.96)';
+                            document.documentElement.style.setProperty('--guest-bg-surface', cardBg);
+                            document.documentElement.style.setProperty('--guest-bg-sidebar', cardBg);
+                            document.documentElement.style.setProperty('--guest-bg-input', 'rgba(0,0,0,0.32)');
+                            document.documentElement.style.setProperty('--guest-border', 'rgba(255,255,255,0.14)');
+                            document.documentElement.style.setProperty('--guest-nav-bg', 'rgba(' + bgRgb.r + ',' + bgRgb.g + ',' + bgRgb.b + ',0.94)');
+                        } else {
+                            document.documentElement.style.setProperty('--guest-bg-surface', '#ffffff');
+                            document.documentElement.style.setProperty('--guest-bg-sidebar', '#ffffff');
+                            document.documentElement.style.setProperty('--guest-bg-input', 'rgba(0,0,0,0.04)');
+                            document.documentElement.style.setProperty('--guest-border', 'rgba(0,0,0,0.12)');
+                            document.documentElement.style.setProperty('--guest-nav-bg', 'rgba(255,255,255,0.95)');
                         }
                     }
+                    document.documentElement.setAttribute('data-theme-dark', isDarkSurface ? 'true' : 'false');
                 }
             } catch(e) {}
         })();
@@ -478,7 +498,55 @@
             margin-bottom: 0.4rem;
         }
 
+        .public-auth-desktop {
+            display: block;
+        }
+        .public-auth-mobile {
+            display: none;
+        }
+
+        .public-user-trigger {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 5px 12px 5px 6px;
+            border-radius: 9999px;
+            background: var(--guest-bg-input, #f8fafc);
+            border: 1px solid var(--guest-border, #e2e8f0);
+            color: var(--guest-text-headings, #0f172a);
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+        .public-user-trigger:hover {
+            border-color: var(--guest-accent, #0c4233);
+        }
+        .public-user-avatar {
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            background: var(--guest-accent, #0c4233);
+            color: var(--guest-accent-text, #ffffff);
+            font-weight: 800;
+            font-size: 0.72rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
         @media (max-width: 820px) {
+            .public-auth-desktop {
+                display: none !important;
+            }
+            .public-auth-mobile {
+                display: flex !important;
+                flex-direction: column;
+                align-items: center;
+                gap: 0.6rem;
+                width: 100%;
+                padding-top: 0.75rem;
+                margin-top: 0.4rem;
+                border-top: 1px solid var(--guest-border, #e2e8f0);
+            }
             .public-nav .nav-links {
                 display: none;
             }
@@ -491,15 +559,18 @@
                 top: 72px;
                 left: 1rem;
                 right: 1rem;
+                max-height: calc(100dvh - 88px);
+                overflow-y: auto;
                 background: var(--guest-bg-surface, #ffffff);
                 backdrop-filter: blur(20px);
+                -webkit-backdrop-filter: blur(20px);
                 flex-direction: column;
-                padding: 1.5rem;
+                padding: 1.25rem;
                 border-radius: 16px;
                 border: 1px solid var(--guest-border, #e2e8f0);
                 align-items: stretch;
-                gap: 0.75rem;
-                box-shadow: 0 16px 40px rgba(15, 23, 42, 0.15);
+                gap: 0.65rem;
+                box-shadow: 0 16px 40px rgba(15, 23, 42, 0.18);
             }
             .public-nav .nav-link-item,
             .nav-login-link,
@@ -846,7 +917,7 @@
                 </a>
 
                 {{-- Mobile Hamburger --}}
-                <button class="mobile-toggle" onclick="document.getElementById('navLinks').classList.toggle('active')" aria-label="Toggle Navigation">
+                <button type="button" id="publicMobileNavToggle" class="mobile-toggle" onclick="togglePublicMobileNav(event)" aria-label="Toggle Navigation" aria-expanded="false">
                     <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
                         <line x1="3" y1="6" x2="21" y2="6"/>
                         <line x1="3" y1="12" x2="21" y2="12"/>
@@ -866,61 +937,63 @@
                     @if (Route::has('login'))
                         @auth
                             <!-- Desktop Dropdown -->
-                            <div class="hidden md:block">
-                                <x-dropdown align="right" width="48" contentClasses="py-1 bg-[#0f1926] border border-cyan-400/30 text-white rounded-xl shadow-2xl">
+                            <div class="public-auth-desktop">
+                                <x-dropdown align="right" width="48" contentClasses="py-1 rounded-xl shadow-2xl border" style="background: var(--guest-bg-surface, #ffffff); border-color: var(--guest-border, #e2e8f0);">
                                     <x-slot name="trigger">
-                                        <button class="flex items-center gap-2 px-3 py-1.5 rounded-full hover:bg-white/10 transition cursor-pointer border border-cyan-400/35 bg-white/5 text-white focus:outline-none">
-                                            <div class="w-6 h-6 rounded-full bg-cyan-400 text-[#042f2e] font-extrabold text-xs flex items-center justify-center">
+                                        <button type="button" class="public-user-trigger focus:outline-none">
+                                            <div class="public-user-avatar">
                                                 {{ substr(Auth::user()->name, 0, 1) }}
                                             </div>
-                                            <span class="text-xs font-semibold text-slate-200">{{ Auth::user()->name }}</span>
-                                            <svg class="w-3.5 h-3.5 text-cyan-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            <span class="text-xs font-semibold" style="color: var(--guest-text-headings, #0f172a);">{{ Auth::user()->name }}</span>
+                                            <svg class="w-3.5 h-3.5" style="color: var(--guest-accent, #0c4233);" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M19 9l-7 7-7-7"/>
                                             </svg>
                                         </button>
                                     </x-slot>
 
                                     <x-slot name="content">
-                                        <div class="px-4 py-2 border-b border-white/10">
-                                            <div class="text-xs font-bold text-white">{{ Auth::user()->name }}</div>
-                                            <div class="text-[10px] text-slate-400 truncate">{{ Auth::user()->email }}</div>
-                                            <div class="text-[9px] text-cyan-400 uppercase tracking-wider font-semibold mt-0.5">
-                                                {{ Auth::user()->role }}
+                                        <div class="rounded-xl overflow-hidden" style="background: var(--guest-bg-surface, #ffffff); color: var(--guest-text-main, #334155);">
+                                            <div class="px-4 py-2.5" style="border-bottom: 1px solid var(--guest-border, #e2e8f0);">
+                                                <div class="text-xs font-bold" style="color: var(--guest-text-headings, #0f172a);">{{ Auth::user()->name }}</div>
+                                                <div class="text-[10px] truncate" style="color: var(--guest-text-muted, #64748b);">{{ Auth::user()->email }}</div>
+                                                <div class="text-[9px] uppercase tracking-wider font-semibold mt-0.5" style="color: var(--guest-accent, #0c4233);">
+                                                    {{ Auth::user()->role }}
+                                                </div>
                                             </div>
+                                            
+                                            @if(Auth::user()->role === 'admin')
+                                                <a href="{{ route('admin.dashboard') }}" class="block px-4 py-2 text-xs font-semibold transition no-underline hover:opacity-80" style="color: var(--guest-text-headings, #0f172a);">
+                                                    📊 Dashboard
+                                                </a>
+                                            @else
+                                                <a href="{{ route('student.dashboard') }}" class="block px-4 py-2 text-xs font-semibold transition no-underline hover:opacity-80" style="color: var(--guest-text-headings, #0f172a);">
+                                                    📊 Dashboard
+                                                </a>
+                                            @endif
+                                            
+                                            <div class="my-1" style="border-top: 1px solid var(--guest-border, #e2e8f0);"></div>
+                                            
+                                            <form method="POST" action="{{ route('logout') }}" class="m-0" id="logout-form-public">
+                                                @csrf
+                                                <button type="submit" onclick="this.closest('form').submit();" class="w-full text-left px-4 py-2 text-xs font-semibold text-rose-500 hover:bg-rose-500/10 transition cursor-pointer border-0 bg-transparent flex items-center gap-1.5">
+                                                    🚪 Log Out
+                                                </button>
+                                            </form>
                                         </div>
-                                        
-                                        @if(Auth::user()->role === 'admin')
-                                            <a href="{{ route('admin.dashboard') }}" class="block px-4 py-2 text-xs text-slate-300 hover:text-white hover:bg-white/10 transition no-underline">
-                                                📊 Dashboard
-                                            </a>
-                                        @else
-                                            <a href="{{ route('student.dashboard') }}" class="block px-4 py-2 text-xs text-slate-300 hover:text-white hover:bg-white/10 transition no-underline">
-                                                📊 Dashboard
-                                            </a>
-                                        @endif
-                                        
-                                        <div class="border-t border-white/10 my-1"></div>
-                                        
-                                        <form method="POST" action="{{ route('logout') }}" class="m-0" id="logout-form-public">
-                                            @csrf
-                                            <button type="submit" onclick="this.closest('form').submit();" class="w-full text-left px-4 py-2 text-xs text-red-400 hover:text-red-300 hover:bg-red-500/10 transition cursor-pointer border-0 bg-transparent flex items-center gap-1.5">
-                                                🚪 Log Out
-                                            </button>
-                                        </form>
                                     </x-slot>
                                 </x-dropdown>
                             </div>
 
-                            <!-- Mobile Auth Links -->
-                            <div class="md:hidden flex flex-col items-center gap-2 w-full pt-2 border-t border-white/10 mt-2">
+                            <!-- Mobile Auth Links (synced to <= 820px & theme-adaptive) -->
+                            <div class="public-auth-mobile">
                                 <div class="text-center py-1">
-                                    <div class="text-xs font-semibold text-white">{{ Auth::user()->name }}</div>
-                                    <div class="text-[10px] text-slate-400">{{ Auth::user()->email }}</div>
+                                    <div class="text-xs font-bold" style="color: var(--guest-text-headings, #0f172a);">{{ Auth::user()->name }}</div>
+                                    <div class="text-[11px]" style="color: var(--guest-text-muted, #64748b);">{{ Auth::user()->email }}</div>
                                 </div>
                                 <a href="{{ Auth::user()->role === 'admin' ? route('admin.dashboard') : route('student.dashboard') }}" class="nav-btn-started w-full text-center">Dashboard</a>
                                 <form method="POST" action="{{ route('logout') }}" class="w-full m-0">
                                     @csrf
-                                    <button type="submit" class="w-full text-center bg-red-600/10 text-red-400 border border-red-500/20 py-2 rounded-full text-xs font-semibold hover:bg-red-600/20 transition cursor-pointer">
+                                    <button type="submit" class="w-full text-center bg-rose-500/10 text-rose-600 border border-rose-500/25 py-2 rounded-full text-xs font-bold hover:bg-rose-500/20 transition cursor-pointer">
                                         Log Out
                                     </button>
                                 </form>
@@ -1041,6 +1114,30 @@
     </div>
 
     <script>
+        function togglePublicMobileNav(e) {
+            if (e) e.stopPropagation();
+            const nav = document.getElementById('navLinks');
+            const btn = document.getElementById('publicMobileNavToggle');
+            if (!nav) return;
+            const isOpen = nav.classList.toggle('active');
+            if (btn) btn.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
+        }
+        function closePublicMobileNav() {
+            const nav = document.getElementById('navLinks');
+            const btn = document.getElementById('publicMobileNavToggle');
+            if (nav && nav.classList.contains('active')) {
+                nav.classList.remove('active');
+                if (btn) btn.setAttribute('aria-expanded', 'false');
+            }
+        }
+        document.addEventListener('click', function(e) {
+            const nav = document.getElementById('navLinks');
+            const btn = document.getElementById('publicMobileNavToggle');
+            if (nav && nav.classList.contains('active') && !nav.contains(e.target) && (!btn || !btn.contains(e.target))) {
+                closePublicMobileNav();
+            }
+        });
+
         function openPublicModal(modalId) {
             const m = document.getElementById(modalId);
             if (m) m.classList.add('active');
@@ -1054,6 +1151,7 @@
         }
         document.addEventListener('keydown', function(e) {
             if (e.key === 'Escape') {
+                closePublicMobileNav();
                 document.querySelectorAll('.modal-overlay.active').forEach(m => m.classList.remove('active'));
             }
         });

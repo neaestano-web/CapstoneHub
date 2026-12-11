@@ -297,7 +297,8 @@
 </aside>
 
 {{-- MOBILE NAVBAR --}}
-<div class="lg:hidden bg-[#0c4233] border-b border-white/10 px-4 py-3 sticky top-0 z-50 flex items-center justify-between shadow-xs">
+<div class="student-mobile-nav lg:hidden bg-[#0c4233] border-b border-white/10 px-4 py-3 sticky top-0 z-50 flex items-center justify-between shadow-xs transition-colors"
+     @keydown.escape.window="mobileOpen = false">
     <div class="flex items-center gap-2.5">
         <div class="w-7 h-7 flex items-center justify-center shrink-0">
             <img src="{{ asset('images/scs.png') }}" alt="JHCSC Logo" class="w-full h-full object-contain">
@@ -307,13 +308,17 @@
         </strong>
     </div>
 
-    <button @click="mobileOpen = !mobileOpen" type="button" class="p-1.5 text-emerald-100 hover:text-white focus:outline-none">
-        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/></svg>
+    <button @click.stop="mobileOpen = !mobileOpen" type="button" class="p-1.5 text-emerald-100 hover:text-white focus:outline-none" aria-label="Toggle Menu" :aria-expanded="mobileOpen.toString()">
+        <svg x-show="!mobileOpen" class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/></svg>
+        <svg x-show="mobileOpen" x-cloak class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
     </button>
 </div>
 
+{{-- MOBILE BACKDROP --}}
+<div x-show="mobileOpen" x-cloak @click="mobileOpen = false" x-transition.opacity class="lg:hidden fixed inset-0 top-[53px] bg-black/45 backdrop-blur-[2px] z-40"></div>
+
 {{-- MOBILE DROPDOWN --}}
-<div x-show="mobileOpen" x-transition class="lg:hidden bg-[#0c4233] border-b border-white/10 px-4 py-3 space-y-1 shadow-lg">
+<div x-show="mobileOpen" x-cloak @click.outside="mobileOpen = false" x-transition class="student-mobile-dropdown lg:hidden fixed top-[53px] inset-x-0 z-50 max-h-[calc(100dvh-53px)] overflow-y-auto bg-[#0c4233] border-b border-white/10 px-4 py-3 space-y-1 shadow-2xl">
     <a href="{{ route('student.dashboard') }}" class="ecoursie-nav-item {{ request()->routeIs('student.dashboard') ? 'ecoursie-nav-active' : '' }}">
         <span>Dashboard</span>
     </a>

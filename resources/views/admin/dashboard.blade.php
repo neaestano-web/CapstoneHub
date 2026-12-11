@@ -7,34 +7,76 @@
 
     .admin-dashboard-body {
         font-family: 'Plus Jakarta Sans', sans-serif;
-        color: #2d2b56;
+        color: var(--guest-text-main, #2d2b56);
     }
 
     .stat-card-admin {
-        background: #ffffff;
+        background: var(--guest-bg-surface, #ffffff);
         border-radius: 20px;
-        border: 1.5px solid #e2e8f0;
+        border: 1.5px solid var(--guest-border, #e2e8f0);
         padding: 22px;
         transition: all 0.25s ease;
-        box-shadow: 0 4px 16px rgba(0, 0, 0, 0.02);
+        box-shadow: var(--guest-card-shadow, 0 4px 16px rgba(0, 0, 0, 0.02));
     }
 
     .stat-card-admin:hover {
         transform: translateY(-3px);
-        box-shadow: 0 10px 25px rgba(0, 0, 0, 0.06);
-        border-color: #cbd5e1;
+        box-shadow: 0 10px 25px rgba(0, 0, 0, 0.08);
+        border-color: var(--guest-accent, #cbd5e1);
     }
 
     .section-card-admin {
-        background: #ffffff;
+        background: var(--guest-bg-surface, #ffffff);
         border-radius: 24px;
-        border: 1.5px solid #e2e8f0;
+        border: 1.5px solid var(--guest-border, #e2e8f0);
         padding: 24px;
-        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.03);
+        box-shadow: var(--guest-card-shadow, 0 10px 30px rgba(0, 0, 0, 0.03));
+        transition: background-color 0.25s ease, border-color 0.25s ease;
+    }
+
+    @media (max-width: 640px) {
+        .stat-card-admin { padding: 16px; border-radius: 16px; }
+        .section-card-admin { padding: 16px; border-radius: 18px; }
     }
 
     .dashed-divider {
-        border-bottom: 1.5px dashed #f1f5f9;
+        border-bottom: 1.5px dashed var(--guest-border, #f1f5f9);
+    }
+
+    /* Theme Engine bindings for Admin Dashboard (Clean Light, Warm Sepia, Custom Canvas & Accent) */
+    .admin-dashboard-body h1,
+    .admin-dashboard-body h2,
+    .admin-dashboard-body h3,
+    .admin-dashboard-body h4,
+    .admin-dashboard-body .text-\[\#2d2b56\] {
+        color: var(--guest-text-headings, #2d2b56) !important;
+    }
+
+    .admin-dashboard-body .text-\[\#0c4233\] {
+        color: var(--guest-accent, #0c4233) !important;
+    }
+
+    .admin-dashboard-body .text-slate-500,
+    .admin-dashboard-body .text-slate-400 {
+        color: var(--guest-text-muted, #64748b) !important;
+    }
+
+    .admin-dashboard-body .bg-slate-50 {
+        background-color: var(--guest-bg-input, #f8fafc) !important;
+        border-color: var(--guest-border, #e2e8f0) !important;
+    }
+
+    .admin-dashboard-body .border-slate-100,
+    .admin-dashboard-body .border-slate-200\/80 {
+        border-color: var(--guest-border, #e2e8f0) !important;
+    }
+
+    .admin-dashboard-body .admin-primary-btn {
+        background: var(--guest-accent, #0c4233) !important;
+        color: var(--guest-accent-text, #ffffff) !important;
+    }
+    .admin-dashboard-body .admin-primary-btn:hover {
+        filter: brightness(1.08);
     }
 </style>
 
@@ -53,11 +95,11 @@
             </p>
         </div>
 
-        <div class="flex items-center gap-3 shrink-0">
+        <div class="flex items-center gap-2.5 flex-wrap shrink-0">
             <a href="{{ route('admin.pending-registrations.index') }}" class="px-4 py-2.5 bg-amber-50 hover:bg-amber-100 text-amber-900 border border-amber-200 rounded-full font-extrabold text-xs transition inline-flex items-center gap-2">
                 ⏳ Pending Registrations
             </a>
-            <a href="{{ route('admin.researches.index') }}" class="px-5 py-2.5 bg-[#0c4233] hover:bg-[#082d23] text-white rounded-full font-extrabold text-xs transition inline-flex items-center gap-2 shadow-xs">
+            <a href="{{ route('admin.researches.index') }}" class="admin-primary-btn px-5 py-2.5 bg-[#0c4233] text-white rounded-full font-extrabold text-xs transition inline-flex items-center gap-2 shadow-xs">
                 📋 Manage Researches
             </a>
         </div>
@@ -362,7 +404,7 @@
     </div>
 </div>
 
-{{-- CHART.JS INITIALIZATION FOR ADMIN ANALYTICS --}}
+{{-- CHART.JS INITIALIZATION FOR ADMIN ANALYTICS (Live Theme-Adaptive) --}}
 <script>
 document.addEventListener('DOMContentLoaded', function () {
     if (typeof Chart === 'undefined') {
@@ -370,16 +412,19 @@ document.addEventListener('DOMContentLoaded', function () {
         return;
     }
 
-    const isDark = document.documentElement.classList.contains('dark') || 
-                   document.body.classList.contains('dark-theme') || 
-                   localStorage.getItem('admin_theme_mode') === 'dark' ||
-                   localStorage.getItem('student_theme_mode') === 'dark' ||
-                   document.documentElement.getAttribute('data-admin-theme') === 'dark' ||
-                   document.documentElement.getAttribute('data-guest-theme') === 'dark';
+    function getChartPalette() {
+        const root = document.documentElement;
+        const styles = getComputedStyle(root);
+        const isDark = root.getAttribute('data-theme-dark') === 'true';
+        const textHeadings = (styles.getPropertyValue('--guest-text-headings') || '').trim() || (isDark ? '#f8fafc' : '#2d2b56');
+        const textMuted = (styles.getPropertyValue('--guest-text-muted') || '').trim() || (isDark ? '#94a3b8' : '#64748b');
+        const surfaceBg = (styles.getPropertyValue('--guest-bg-surface') || '').trim() || (isDark ? '#1e293b' : '#ffffff');
+        const gridColor = isDark ? 'rgba(255, 255, 255, 0.08)' : 'rgba(15, 23, 42, 0.06)';
+        return { isDark, textHeadings, textMuted, surfaceBg, gridColor };
+    }
 
-    const textMuted = isDark ? '#94a3b8' : '#64748b';
-    const textHeadings = isDark ? '#f8fafc' : '#2d2b56';
-    const gridColor = isDark ? 'rgba(255, 255, 255, 0.06)' : 'rgba(0, 0, 0, 0.05)';
+    const palette = getChartPalette();
+    const chartInstances = [];
 
     // 1. CATEGORY DISTRIBUTION DOUGHNUT CHART
     const ctxCat = document.getElementById('adminCategoryChart');
@@ -390,7 +435,7 @@ document.addEventListener('DOMContentLoaded', function () {
         const cColors = cPalette.slice(0, cLabels.length);
 
         if (cLabels.length > 0) {
-            new Chart(ctxCat, {
+            const catChart = new Chart(ctxCat, {
                 type: 'doughnut',
                 data: {
                     labels: cLabels,
@@ -398,7 +443,7 @@ document.addEventListener('DOMContentLoaded', function () {
                         data: cValues,
                         backgroundColor: cColors,
                         borderWidth: 2,
-                        borderColor: isDark ? '#1e293b' : '#ffffff',
+                        borderColor: palette.surfaceBg,
                         hoverOffset: 6
                     }]
                 },
@@ -425,6 +470,7 @@ document.addEventListener('DOMContentLoaded', function () {
                     }
                 }
             });
+            chartInstances.push({ chart: catChart, type: 'doughnut' });
         }
     }
 
@@ -436,7 +482,7 @@ document.addEventListener('DOMContentLoaded', function () {
         const tViews = @json($topStudyViews);
 
         if (tLabels.length > 0) {
-            new Chart(ctxTopRead, {
+            const topReadChart = new Chart(ctxTopRead, {
                 type: 'bar',
                 data: {
                     labels: tLabels,
@@ -480,23 +526,24 @@ document.addEventListener('DOMContentLoaded', function () {
                     scales: {
                         x: {
                             beginAtZero: true,
-                            grid: { color: gridColor, drawBorder: false },
+                            grid: { color: palette.gridColor, drawBorder: false },
                             ticks: {
                                 precision: 0,
-                                color: textMuted,
+                                color: palette.textMuted,
                                 font: { size: 11, weight: '600' }
                             }
                         },
                         y: {
                             grid: { display: false, drawBorder: false },
                             ticks: {
-                                color: textHeadings,
+                                color: palette.textHeadings,
                                 font: { size: 11, weight: '700' }
                             }
                         }
                     }
                 }
             });
+            chartInstances.push({ chart: topReadChart, type: 'bar' });
         }
     }
 
@@ -507,7 +554,7 @@ document.addEventListener('DOMContentLoaded', function () {
         const sValues = @json($searchValues);
 
         if (sLabels.length > 0) {
-            new Chart(ctxSearch, {
+            const searchChart = new Chart(ctxSearch, {
                 type: 'bar',
                 data: {
                     labels: sLabels,
@@ -547,25 +594,41 @@ document.addEventListener('DOMContentLoaded', function () {
                     scales: {
                         x: {
                             beginAtZero: true,
-                            grid: { color: gridColor, drawBorder: false },
+                            grid: { color: palette.gridColor, drawBorder: false },
                             ticks: {
                                 precision: 0,
-                                color: textMuted,
+                                color: palette.textMuted,
                                 font: { size: 11, weight: '600' }
                             }
                         },
                         y: {
                             grid: { display: false, drawBorder: false },
                             ticks: {
-                                color: textHeadings,
+                                color: palette.textHeadings,
                                 font: { size: 11, weight: '700' }
                             }
                         }
                     }
                 }
             });
+            chartInstances.push({ chart: searchChart, type: 'bar' });
         }
     }
+
+    // Live-update charts when Theme Engine changes mode or custom colors
+    window.addEventListener('adminThemeChanged', function () {
+        const p = getChartPalette();
+        chartInstances.forEach(function (entry) {
+            if (entry.type === 'doughnut') {
+                entry.chart.data.datasets[0].borderColor = p.surfaceBg;
+            } else {
+                entry.chart.options.scales.x.grid.color = p.gridColor;
+                entry.chart.options.scales.x.ticks.color = p.textMuted;
+                entry.chart.options.scales.y.ticks.color = p.textHeadings;
+            }
+            entry.chart.update('none');
+        });
+    });
 });
 </script>
 @endsection

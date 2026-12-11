@@ -115,11 +115,13 @@
         }
 
         .projects-header-row {
-            top: 60px;
-            padding: 0.5rem 0 0.5rem;
+            top: 72px;
+            padding: 0.75rem 0 0.7rem;
+            background: var(--guest-bg-base, #ffffff);
+            border-bottom: 1px solid var(--guest-border, #e2e8f0);
             flex-direction: column;
             align-items: stretch;
-            gap: 0.85rem;
+            gap: 0.75rem;
         }
 
         .projects-title {
@@ -188,10 +190,10 @@
     }
 
     .mobile-filter-toggle-btn.has-active {
-        background: #0c4233;
-        color: #ffffff;
-        border-color: #0c4233;
-        box-shadow: 0 4px 12px rgba(12, 66, 51, 0.25);
+        background: var(--guest-accent, #0c4233);
+        color: var(--guest-accent-text, #ffffff);
+        border-color: var(--guest-accent, #0c4233);
+        box-shadow: 0 4px 12px var(--guest-accent-glow, rgba(12, 66, 51, 0.25));
     }
 
     .mobile-filter-badge {
@@ -201,16 +203,16 @@
         min-width: 18px;
         height: 18px;
         padding: 0 5px;
-        background: #10b981;
-        color: #ffffff;
+        background: var(--guest-accent, #10b981);
+        color: var(--guest-accent-text, #ffffff);
         font-size: 0.7rem;
         font-weight: 800;
         border-radius: 9999px;
     }
 
     .mobile-filter-toggle-btn.has-active .mobile-filter-badge {
-        background: #ffffff;
-        color: #0c4233;
+        background: var(--guest-accent-text, #ffffff);
+        color: var(--guest-accent, #0c4233);
     }
 
     .mobile-sort-control {
@@ -244,7 +246,7 @@
     .filter-mobile-footer {
         display: none;
         flex-shrink: 0;
-        padding: 0.85rem 1.15rem;
+        padding: 0.85rem 1.15rem calc(0.85rem + env(safe-area-inset-bottom, 0px));
         background: var(--guest-bg-surface, #ffffff);
         border-top: 1px solid var(--guest-border, #e2e8f0);
         box-shadow: 0 -4px 16px rgba(0, 0, 0, 0.05);
@@ -255,7 +257,7 @@
         width: 100%;
         padding: 0.65rem 1rem;
         background: var(--guest-accent, #0c4233);
-        color: #ffffff;
+        color: var(--guest-accent-text, #ffffff);
         border: none;
         border-radius: 9999px;
         font-family: inherit;
@@ -264,11 +266,11 @@
         cursor: pointer;
         transition: all 0.2s ease;
         text-align: center;
-        box-shadow: 0 4px 12px rgba(12, 66, 51, 0.3);
+        box-shadow: 0 4px 12px var(--guest-accent-glow, rgba(12, 66, 51, 0.3));
     }
 
     .btn-show-mobile-results:hover {
-        background: #082d23;
+        filter: brightness(1.08);
     }
 
     .link-clear-all-mobile {
@@ -714,8 +716,8 @@
     }
 
     .sort-dropdown option {
-        background: #ffffff;
-        color: #0f172a;
+        background: var(--guest-bg-surface, #ffffff);
+        color: var(--guest-text-headings, #0f172a);
     }
 
     /* ===== 3-COLUMN CAPSTONE CARDS GRID ===== */
@@ -883,7 +885,7 @@
     /* The Solid Green View Project Button */
     .btn-view-project {
         background: var(--guest-accent, #0c4233);
-        color: #ffffff;
+        color: var(--guest-accent-text, #ffffff);
         border-radius: 9999px;
         font-weight: 700;
         font-size: 0.75rem;

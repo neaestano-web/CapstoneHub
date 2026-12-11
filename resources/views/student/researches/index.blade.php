@@ -50,7 +50,7 @@
                 🔒 Limit Reached (1/1)
             </span>
         @else
-            <a href="{{ route('student.researches.create') }}" class="px-4 py-2 bg-[#0c4233] hover:bg-[#115e47] text-white text-xs font-bold rounded-xl transition inline-flex items-center gap-2 shadow-sm shrink-0">
+            <a href="{{ route('student.researches.create') }}" class="sd-btn-primary px-4 py-2 text-xs font-bold rounded-xl transition inline-flex items-center gap-2 shadow-sm shrink-0">
                 <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M12 4v16m8-8H4"/>
                 </svg>
@@ -102,12 +102,15 @@
 
     {{-- Submission Table Card --}}
     <div class="sd-card overflow-hidden">
-        <div class="p-4 sm:p-5 border-b sd-border flex items-center justify-between bg-slate-50/50 dark:bg-white/[0.02]">
+        <div class="p-4 sm:p-5 border-b sd-border flex items-center justify-between gap-2 flex-wrap" style="background-color: var(--guest-bg-input, #f8fafc);">
             <h3 class="font-bold text-xs uppercase tracking-wider sd-title flex items-center gap-2">
                 <span>📑</span>
                 <span>Submitted Manuscript</span>
             </h3>
-            <span class="text-xs font-semibold sd-muted">{{ $researches->total() }} of 1 Allowed</span>
+            <div class="flex items-center gap-2">
+                <span class="sm:hidden text-[10px] sd-muted font-semibold">← Swipe table →</span>
+                <span class="text-xs font-semibold sd-muted">{{ $researches->total() }} of 1 Allowed</span>
+            </div>
         </div>
 
         @if($researches->count() > 0)
