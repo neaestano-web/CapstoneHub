@@ -142,7 +142,7 @@
                         Most Relevant Research {{ Str::plural('Project', $results->count()) }}
                     </h2>
                     <p class="text-[11px] text-slate-500">
-                        Ranked using combined textual keywords and Sentence Transformer semantic embeddings.
+                        Evaluated using combined textual keywords and Sentence Transformer semantic embeddings.
                     </p>
                 </div>
                 <span class="px-2.5 py-1 bg-amber-50 text-amber-800 border border-amber-200 text-xs font-bold rounded-lg">
@@ -153,13 +153,10 @@
             <div class="space-y-4">
                 @foreach($results as $item)
                     <div class="sim-mobile-result-card bg-white rounded-2xl border border-slate-200/90 p-4 sm:p-5 shadow-xs hover:border-slate-300 transition space-y-3.5">
-                        {{-- Header Row: Rank, Similarity Badge, Best-Matching Field, and Action Button --}}
+                        {{-- Header Row: Best-Matching Field and Action Button --}}
                         <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-3">
                             <div class="space-y-1.5 flex-1 min-w-0">
                                 <div class="flex items-center gap-2 flex-wrap">
-                                    <span class="inline-flex items-center px-2 py-0.5 rounded-md text-[11px] font-extrabold bg-[#0c4233] text-white">
-                                        #{{ $loop->iteration }} Ranked Match
-                                    </span>
                                     <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-md text-[11px] font-semibold bg-slate-100 text-slate-800 border border-slate-200">
                                         <span class="text-emerald-700 font-bold">🎯 Best Match:</span> {{ $item['best_matching_field'] }}
                                     </span>
