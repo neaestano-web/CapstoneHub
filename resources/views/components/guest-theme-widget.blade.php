@@ -228,9 +228,9 @@
         width: 52px;
         height: 52px;
         border-radius: 50%;
-        background: linear-gradient(135deg, rgba(14, 23, 34, 0.94), rgba(20, 32, 48, 0.96));
-        border: 2px solid var(--guest-accent, #00f5d4);
-        box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45), 0 0 18px var(--guest-accent-glow, rgba(0, 245, 212, 0.4));
+        background: var(--guest-accent, #0c4233);
+        border: 2px solid rgba(255, 255, 255, 0.28);
+        box-shadow: 0 8px 24px rgba(0, 0, 0, 0.28), 0 0 18px var(--guest-accent-glow, rgba(12, 66, 51, 0.35));
         backdrop-filter: blur(12px);
         -webkit-backdrop-filter: blur(12px);
         display: flex;
@@ -240,19 +240,19 @@
         position: relative;
         outline: none;
         padding: 0;
-        transition: transform 0.22s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.22s ease, border-color 0.22s ease;
+        transition: transform 0.22s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.22s ease, border-color 0.22s ease, background 0.25s ease;
     }
 
     .guest-fab-wrap:not(.is-dragging):hover .guest-theme-fab {
         transform: scale(1.08);
-        box-shadow: 0 12px 30px rgba(0, 0, 0, 0.55), 0 0 26px var(--guest-accent-glow, rgba(0, 245, 212, 0.6));
+        box-shadow: 0 12px 30px rgba(0, 0, 0, 0.38), 0 0 26px var(--guest-accent-glow, rgba(12, 66, 51, 0.55));
     }
 
     .guest-fab-pulse {
         position: absolute;
         inset: -4px;
         border-radius: 50%;
-        border: 1.5px solid var(--guest-accent, #00f5d4);
+        border: 1.5px solid var(--guest-accent, #0c4233);
         opacity: 0.6;
         animation: guestFabPulse 2.8s infinite;
         pointer-events: none;
@@ -270,7 +270,7 @@
         display: flex;
         align-items: center;
         justify-content: center;
-        color: var(--guest-accent, #00f5d4);
+        color: var(--guest-accent-text, #ffffff);
         transition: transform 0.3s ease, color 0.25s ease;
     }
 
@@ -290,12 +290,13 @@
         width: 17px;
         height: 17px;
         border-radius: 50%;
-        background: var(--guest-accent, #00f5d4);
-        color: #042f2e;
+        background: #ffffff;
+        color: #0f172a;
+        border: 1.5px solid var(--guest-accent, #0c4233);
         display: flex;
         align-items: center;
         justify-content: center;
-        box-shadow: 0 2px 6px rgba(0,0,0,0.3);
+        box-shadow: 0 2px 6px rgba(0,0,0,0.28);
         pointer-events: none;
     }
 
@@ -410,7 +411,7 @@
     }
 
     .guest-dialog-close:hover {
-        background: rgba(239, 68, 68, 0.15);
+        background: #ef4444;
         border-color: #ef4444;
         color: #ffffff;
     }
@@ -710,9 +711,9 @@
     }
 
     .btn-auto-contrast:hover {
-        background: var(--guest-accent, #00f5d4);
-        color: #042f2e;
-        border-color: var(--guest-accent, #00f5d4);
+        background: var(--guest-accent, #0c4233);
+        color: var(--guest-accent-text, #ffffff);
+        border-color: var(--guest-accent, #0c4233);
     }
 
     .contrast-mini-preview {
@@ -897,15 +898,15 @@
     }
 
     .btn-footer-done {
-        background: var(--guest-accent, #00f5d4);
-        color: var(--guest-accent-text, #042f2e);
+        background: var(--guest-accent, #0c4233);
+        color: var(--guest-accent-text, #ffffff);
         border: none;
         padding: 7px 20px;
         border-radius: 9999px;
         font-size: 0.82rem;
         font-weight: 700;
         cursor: pointer;
-        box-shadow: 0 2px 10px var(--guest-accent-glow, rgba(0, 245, 212, 0.25));
+        box-shadow: 0 2px 10px var(--guest-accent-glow, rgba(12, 66, 51, 0.25));
         transition: all 0.2s ease;
     }
 
@@ -1163,7 +1164,7 @@
                     doc.style.setProperty('--guest-accent-glow', `rgba(${rgb.r}, ${rgb.g}, ${rgb.b}, 0.35)`);
                     doc.style.setProperty('--guest-accent-rgb', `${rgb.r}, ${rgb.g}, ${rgb.b}`);
                     const lum = getLuminance(rgb.r, rgb.g, rgb.b);
-                    const accentText = lum < 0.45 ? '#ffffff' : '#042f2e';
+                    const accentText = lum < 0.38 ? '#ffffff' : '#042f2e';
                     doc.style.setProperty('--guest-accent-text', accentText);
                 } catch(e) {}
             }

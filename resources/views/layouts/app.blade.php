@@ -50,7 +50,7 @@
                             document.documentElement.style.setProperty('--guest-accent-glow', 'rgba(' + rgb.r + ',' + rgb.g + ',' + rgb.b + ',0.35)');
                             document.documentElement.style.setProperty('--guest-accent-rgb', rgb.r + ',' + rgb.g + ',' + rgb.b);
                             var lum = getLuminance(rgb.r, rgb.g, rgb.b);
-                            document.documentElement.style.setProperty('--guest-accent-text', lum < 0.45 ? '#ffffff' : '#042f2e');
+                            document.documentElement.style.setProperty('--guest-accent-text', lum < 0.38 ? '#ffffff' : '#042f2e');
                         }
                         if (s.fontSize) {
                             document.documentElement.style.setProperty('--guest-font-scale', s.fontSize);
@@ -159,6 +159,7 @@
                 --guest-card-border-grad: linear-gradient(135deg, var(--guest-accent, #0c4233) 0%, rgba(6, 182, 212, 0.4) 40%, rgba(139, 92, 246, 0.35) 100%);
                 --guest-card-shadow: 0 4px 20px rgba(15, 23, 42, 0.05);
                 --guest-accent: #0c4233;
+                --guest-accent-text: #ffffff;
                 --guest-accent-glow: rgba(12, 66, 51, 0.18);
             }
 
@@ -177,6 +178,7 @@
                 --guest-card-border-grad: linear-gradient(135deg, var(--guest-accent, #0c4233) 0%, rgba(6, 182, 212, 0.4) 40%, rgba(139, 92, 246, 0.35) 100%);
                 --guest-card-shadow: 0 4px 20px rgba(15, 23, 42, 0.05);
                 --guest-accent: #0c4233;
+                --guest-accent-text: #ffffff;
                 --guest-accent-glow: rgba(12, 66, 51, 0.18);
             }
 
@@ -197,6 +199,7 @@
                 --guest-card-border-grad: linear-gradient(135deg, var(--guest-accent, #b45309) 0%, rgba(180, 83, 9, 0.3) 100%);
                 --guest-card-shadow: 0 4px 18px rgba(68, 60, 51, 0.07);
                 --guest-accent: #b45309;
+                --guest-accent-text: #ffffff;
                 --guest-accent-glow: rgba(180, 83, 9, 0.2);
             }
 
@@ -260,10 +263,10 @@
             .sim-public-btn,
             .btn-view-project,
             .btn-footer-done {
-                background: var(--guest-accent, #00f5d4) !important;
-                color: var(--guest-accent-text, #042f2e) !important;
-                box-shadow: 0 4px 18px var(--guest-accent-glow, rgba(0, 245, 212, 0.35)) !important;
-                border: 1px solid var(--guest-accent, #00f5d4) !important;
+                background: var(--guest-accent, #0c4233) !important;
+                color: var(--guest-accent-text, #ffffff) !important;
+                box-shadow: 0 4px 18px var(--guest-accent-glow, rgba(12, 66, 51, 0.35)) !important;
+                border: 1px solid var(--guest-accent, #0c4233) !important;
                 transition: all 0.22s cubic-bezier(0.16, 1, 0.3, 1) !important;
                 text-shadow: none !important;
             }
@@ -278,8 +281,8 @@
             .btn-footer-done:hover {
                 filter: brightness(1.12) !important;
                 transform: translateY(-2px) !important;
-                box-shadow: 0 8px 24px var(--guest-accent-glow, rgba(0, 245, 212, 0.55)) !important;
-                color: var(--guest-accent-text, #042f2e) !important;
+                box-shadow: 0 8px 24px var(--guest-accent-glow, rgba(12, 66, 51, 0.55)) !important;
+                color: var(--guest-accent-text, #ffffff) !important;
             }
 
             .sd-btn-subtle:hover,
@@ -300,9 +303,9 @@
             }
 
             .sim-field-badge {
-                background: var(--guest-accent, #00f5d4) !important;
-                color: var(--guest-accent-text, #042f2e) !important;
-                box-shadow: 0 2px 8px var(--guest-accent-glow, rgba(0, 245, 212, 0.35)) !important;
+                background: var(--guest-accent, #0c4233) !important;
+                color: var(--guest-accent-text, #ffffff) !important;
+                box-shadow: 0 2px 8px var(--guest-accent-glow, rgba(12, 66, 51, 0.35)) !important;
             }
 
             .sd-accent-text,
@@ -337,8 +340,8 @@
 
             /* 4. SEARCH HIGHLIGHTS & SELECTION */
             ::selection {
-                background: var(--guest-accent, #00f5d4) !important;
-                color: var(--guest-accent-text, #042f2e) !important;
+                background: var(--guest-accent, #0c4233) !important;
+                color: var(--guest-accent-text, #ffffff) !important;
             }
 
             mark,

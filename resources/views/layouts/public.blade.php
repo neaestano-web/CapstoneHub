@@ -39,7 +39,7 @@
                         document.documentElement.style.setProperty('--guest-accent-glow', 'rgba(' + rgb.r + ',' + rgb.g + ',' + rgb.b + ',0.35)');
                         document.documentElement.style.setProperty('--guest-accent-rgb', rgb.r + ',' + rgb.g + ',' + rgb.b);
                         var lum = getLuminance(rgb.r, rgb.g, rgb.b);
-                        document.documentElement.style.setProperty('--guest-accent-text', lum < 0.45 ? '#ffffff' : '#042f2e');
+                        document.documentElement.style.setProperty('--guest-accent-text', lum < 0.38 ? '#ffffff' : '#042f2e');
                     }
                     if (s.fontSize) {
                         document.documentElement.style.setProperty('--guest-font-scale', s.fontSize);
@@ -79,6 +79,7 @@
             --guest-card-border-grad: linear-gradient(135deg, rgba(16, 185, 129, 0.4) 0%, rgba(56, 189, 248, 0.3) 100%);
             --guest-card-shadow: 0 4px 18px rgba(15, 23, 42, 0.06), 0 1px 3px rgba(15, 23, 42, 0.04);
             --guest-accent: #0c4233;
+            --guest-accent-text: #ffffff;
             --guest-accent-glow: rgba(12, 66, 51, 0.18);
             --guest-nav-bg: rgba(255, 255, 255, 0.96);
             --guest-nav-border: #e2e8f0;
@@ -110,6 +111,7 @@
             --guest-card-border-grad: linear-gradient(135deg, rgba(16, 185, 129, 0.4) 0%, rgba(56, 189, 248, 0.3) 100%);
             --guest-card-shadow: 0 4px 18px rgba(15, 23, 42, 0.06), 0 1px 3px rgba(15, 23, 42, 0.04);
             --guest-accent: #0c4233;
+            --guest-accent-text: #ffffff;
             --guest-accent-glow: rgba(12, 66, 51, 0.18);
             --guest-nav-bg: rgba(255, 255, 255, 0.96);
             --guest-nav-border: #e2e8f0;
@@ -132,6 +134,7 @@
             --guest-card-border-grad: linear-gradient(135deg, rgba(217, 119, 6, 0.45) 0%, rgba(180, 83, 9, 0.3) 100%);
             --guest-card-shadow: 0 4px 18px rgba(68, 60, 51, 0.07);
             --guest-accent: #b45309;
+            --guest-accent-text: #ffffff;
             --guest-accent-glow: rgba(180, 83, 9, 0.2);
             --guest-nav-bg: rgba(251, 247, 238, 0.96);
             --guest-nav-border: rgba(222, 210, 192, 0.9);
@@ -314,7 +317,7 @@
         }
 
         .public-nav .nav-link-item.active {
-            color: #ffffff;
+            color: var(--guest-accent-text, #ffffff);
             background: var(--guest-accent, #0c4233);
             box-shadow: 0 2px 8px var(--guest-accent-glow, rgba(12, 66, 51, 0.25));
             font-weight: 700;
@@ -342,7 +345,7 @@
 
         .nav-btn-started {
             text-decoration: none;
-            color: #ffffff;
+            color: var(--guest-accent-text, #ffffff);
             background: var(--guest-accent, #0c4233);
             border: 1px solid var(--guest-accent, #0c4233);
             padding: 0.48rem 1.35rem;
@@ -554,9 +557,9 @@
         }
 
         .public-nav .nav-link-item.active {
-            color: #ffffff !important;
-            background: var(--guest-accent, #00e676) !important;
-            box-shadow: 0 0 16px var(--guest-accent-glow, rgba(0, 230, 118, 0.45)) !important;
+            color: var(--guest-accent-text, #ffffff) !important;
+            background: var(--guest-accent, #0c4233) !important;
+            box-shadow: 0 0 16px var(--guest-accent-glow, rgba(12, 66, 51, 0.45)) !important;
         }
 
         html[data-guest-theme="light"] .nav-login-link,
@@ -694,8 +697,9 @@
 
         .btn-view-project,
         .sim-public-btn {
-            background: var(--guest-accent, #10b981) !important;
-            box-shadow: 0 4px 18px var(--guest-accent-glow, rgba(16, 185, 129, 0.45)) !important;
+            background: var(--guest-accent, #0c4233) !important;
+            color: var(--guest-accent-text, #ffffff) !important;
+            box-shadow: 0 4px 18px var(--guest-accent-glow, rgba(12, 66, 51, 0.45)) !important;
         }
 
         /* Similarity Checker Page Adaptations */
@@ -812,8 +816,8 @@
         }
 
         ::selection {
-            background: var(--guest-accent, #00f5d4) !important;
-            color: var(--guest-accent-text, #042f2e) !important;
+            background: var(--guest-accent, #0c4233) !important;
+            color: var(--guest-accent-text, #ffffff) !important;
         }
 
         mark, .search-highlight, .highlight-term {

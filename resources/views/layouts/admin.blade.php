@@ -50,7 +50,7 @@
                         document.documentElement.style.setProperty('--guest-accent-glow', 'rgba(' + rgb.r + ',' + rgb.g + ',' + rgb.b + ',0.35)');
                         document.documentElement.style.setProperty('--guest-accent-rgb', rgb.r + ',' + rgb.g + ',' + rgb.b);
                         var lum = getLuminance(rgb.r, rgb.g, rgb.b);
-                        document.documentElement.style.setProperty('--guest-accent-text', lum < 0.45 ? '#ffffff' : '#042f2e');
+                        document.documentElement.style.setProperty('--guest-accent-text', lum < 0.38 ? '#ffffff' : '#042f2e');
                     }
                     if (s.fontSize) {
                         document.documentElement.style.setProperty('--guest-font-scale', s.fontSize);
@@ -123,6 +123,7 @@
             --guest-card-border-grad: linear-gradient(135deg, var(--guest-accent, #0c4233) 0%, rgba(6, 182, 212, 0.4) 40%, rgba(139, 92, 246, 0.35) 100%);
             --guest-card-shadow: 0 4px 20px rgba(15, 23, 42, 0.05);
             --guest-accent: #0c4233;
+            --guest-accent-text: #ffffff;
             --guest-accent-glow: rgba(12, 66, 51, 0.18);
         }
 
@@ -142,6 +143,7 @@
             --guest-card-border-grad: linear-gradient(135deg, var(--guest-accent, #0c4233) 0%, rgba(6, 182, 212, 0.4) 40%, rgba(139, 92, 246, 0.35) 100%);
             --guest-card-shadow: 0 4px 20px rgba(15, 23, 42, 0.05);
             --guest-accent: #0c4233;
+            --guest-accent-text: #ffffff;
             --guest-accent-glow: rgba(12, 66, 51, 0.18);
         }
 
@@ -163,6 +165,7 @@
             --guest-card-border-grad: linear-gradient(135deg, var(--guest-accent, #b45309) 0%, rgba(180, 83, 9, 0.3) 100%);
             --guest-card-shadow: 0 4px 18px rgba(68, 60, 51, 0.07);
             --guest-accent: #b45309;
+            --guest-accent-text: #ffffff;
             --guest-accent-glow: rgba(180, 83, 9, 0.2);
         }
 
